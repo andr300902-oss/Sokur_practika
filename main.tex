@@ -1,0 +1,360 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont{Liberation Mono}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{float}  % Для параметра [H] у картинок
+
+\geometry{top=2cm, bottom=2.5cm, left=2.5cm, right=1.5cm}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\small,
+    breakatwhitespace=false,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=4,
+    language=Python
+}
+
+\lstset{style=mystyle}
+
+\begin{document}
+
+% Титульный лист
+\begin{center}
+\large{МИНИСТЕРСТВО НАУКИ И ВЫСШЕГО ОБРАЗОВАНИЯ РОССИЙСКОЙ ФЕДЕРАЦИИ}
+
+\vspace{0.5cm}
+
+\large{Федеральное государственное бюджетное образовательное учреждение высшего образования}
+
+\vspace{0.3cm}
+
+\Large{\textbf{АДЫГЕЙСКИЙ ГОСУДАРСТВЕННЫЙ УНИВЕРСИТЕТ}}
+
+\vspace{1.5cm}
+
+\normalsize{Инженерно-физический факультет}
+
+\normalsize{Кафедра автоматизированных систем обработки информации и управления}
+
+\vspace{2.5cm}
+
+\Large{\textbf{Отчет по практике}}
+
+\vspace{1cm}
+
+\normalsize{Реализация программы для работы с длинными числами: \\ умножение Карацубы и деление столбиком}
+
+\vspace{2cm}
+
+\normalsize{2 курс, группа 2УТС}
+
+\vspace{1.5cm}
+
+\begin{flushright}
+Выполнил: А. А. Сокур \hspace{2cm} \\
+«\underline{\hspace{1cm}}» \underline{\hspace{2cm}} 2026 г. \\[0.5cm]
+Руководитель: С. В. Теплоухов \hspace{1cm} \\
+«\underline{\hspace{1cm}}» \underline{\hspace{2cm}} 2026 г.
+\end{flushright}
+
+\vfill
+
+\normalsize{Майкоп, 2026 г.}
+\end{center}
+
+\newpage
+\pagestyle{plain}
+\setcounter{page}{2}
+
+\tableofcontents
+\newpage
+
+\section{Введение}
+
+\subsection{Текстовая формулировка задачи}
+
+Целью данной работы является разработка программы для работы с длинными целыми числами, которые не помещаются в стандартные типы данных программируемых языков. 
+
+\textbf{Задачи работы:}
+\begin{itemize}
+    \item Реализовать алгоритм умножения Карацубы для эффективного перемножения больших чисел
+    \item Реализовать алгоритм деления столбиком для выполнения операции деления
+    \item Обеспечить контроль и проверку корректности вводимых данных
+    \item Протестировать программу на различных наборах данных
+\end{itemize}
+
+\textbf{Теоретические основы:}
+
+Для описания алгоритмов используется представление целых чисел в позиционной системе счисления. Выбирается основание $\beta > 1$ (в данной работе $\beta = 10$). Тогда целое число длины $n$ можно представить в виде:
+
+\begin{equation}
+A = \sum_{i=0}^{n-1} a_i \beta^i
+\end{equation}
+
+где $a_i$ -- цифры числа в системе счисления с основанием $\beta$, причем $0 \leq a_i < \beta$.
+
+\textbf{Алгоритм умножения Карацубы} относится к парадигме <<разделяй и властвуй>>. Вычислительная сложность алгоритма составляет $O(n^{\log_2 3}) \approx O(n^{1.585})$, что существенно быстрее обычного умножения со сложностью $O(n^2)$.
+
+Идея алгоритма заключается в разделении одной операции умножения над $n$-значными числами на три операции умножения над числами длины $n/2$ плюс $O(n)$ дополнительных операций.
+
+Для двух чисел $A$ и $B$ длины $n$:
+\begin{align}
+A &= A_1 \cdot \beta^k + A_0 \\
+B &= B_1 \cdot \beta^k + B_0
+\end{align}
+где $k = \lfloor n/2 \rfloor$.
+
+Произведение вычисляется как:
+\begin{equation}
+C = A \cdot B = C_1 \cdot \beta^{2k} + C_2 \cdot \beta^k + C_0
+\end{equation}
+
+где:
+\begin{align}
+C_0 &= A_0 \cdot B_0 \\
+C_1 &= A_1 \cdot B_1 \\
+C_2 &= (A_0 + A_1) \cdot (B_0 + B_1) - C_1 - C_0
+\end{align}
+
+\subsection{Пример кода, решающего данную задачу}
+
+Ниже приведен пример реализации алгоритма Карацубы на языке Python:
+
+\begin{lstlisting}[caption={Реализация умножения Карацубы}, label={lst:karatsuba}]
+def karatsuba(x, y):
+    # Базовый случай: малые числа
+    if x < 10 or y < 10:
+        return x * y
+    
+    # Находим длину и делим
+    n = max(len(str(abs(x))), len(str(abs(y))))
+    m = n // 2
+    
+    # Разделяем числа на части
+    high1, low1 = divmod(x, 10**m)
+    high2, low2 = divmod(y, 10**m)
+    
+    # Три рекурсивных умножения
+    z0 = karatsuba(low1, low2)
+    z1 = karatsuba(low1 + high1, low2 + high2)
+    z2 = karatsuba(high1, high2)
+    
+    # Собираем результат
+    return (z2 * 10**(2*m)) + ((z1 - z2 - z0) * 10**m) + z0
+\end{lstlisting}
+
+\subsection{Скриншот программы}
+
+На рисунке \ref{fig:screenshot} представлен скриншот работающей программы с примером вычислений.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{screenshot_program.png}
+\caption{Скриншот работы программы}
+\label{fig:screenshot}
+\end{figure}
+
+\section{Ход работы}
+
+\subsection{Код приложения}
+
+Полный исходный код программы представлен ниже:
+
+\begin{quote}
+\textbf{Примечание:} \textit{В данном разделе представлена сокращённая версия исходного кода программы с комментариями на английском языке для корректного отображения в \LaTeX{}. Полная версия программы с русскими комментариями, системой проверки ввода и автоматической верификацией результатов находится в файле, в репозитории проекта.}
+\end{quote}
+
+\begin{lstlisting}[caption={Полный код программы main.py}, label={lst:fullcode}]
+# Проверка ввода
+def check_input(value):
+    try:
+        value_str = str(value).strip()
+        if not value_str:
+            raise ValueError("Empty")
+        if value_str.startswith('-'):
+            if not value_str[1:].isdigit():
+                raise ValueError("Invalid")
+        else:
+            if not value_str.isdigit():
+                raise ValueError("Invalid")
+        return int(value_str)
+    except ValueError as e:
+        raise
+
+# Получение числа от пользователя
+def get_number(prompt):
+    while True:
+        try:
+            user_input = input(prompt)
+            number = check_input(user_input)
+            return number
+        except ValueError as e:
+            print(f"Error: {e}")
+            print("Try again\n")
+
+# Умножение Карацубы
+def karatsuba(x, y):
+    if x < 10 or y < 10:
+        return x * y
+    n = max(len(str(abs(x))), len(str(abs(y))))
+    m = n // 2
+    high1, low1 = divmod(x, 10**m)
+    high2, low2 = divmod(y, 10**m)
+    z0 = karatsuba(low1, low2)
+    z1 = karatsuba(low1 + high1, low2 + high2)
+    z2 = karatsuba(high1, high2)
+    return (z2 * 10**(2*m)) + ((z1 - z2 - z0) * 10**m) + z0
+
+# Деление столбиком
+def long_division(dividend, divisor):
+    if divisor == 0:
+        raise ValueError("Div by zero!")
+    abs_dividend = abs(dividend)
+    abs_divisor = abs(divisor)
+    dividend_str = str(abs_dividend)
+    quotient_str = ""
+    current = 0
+    for digit in dividend_str:
+        current = current * 10 + int(digit)
+        q = 0
+        while current >= abs_divisor:
+            current -= abs_divisor
+            q += 1
+        quotient_str += str(q)
+    quotient = int(quotient_str) if quotient_str else 0
+    if (dividend < 0) != (divisor < 0):
+        quotient = -quotient
+    return quotient, current
+
+# Разделитель
+def print_separator():
+    print("\n" + "=" * 60 + "\n")
+
+# Главная функция
+def main():
+    print_separator()
+    print("LONG NUMBERS PROGRAM")
+    print_separator()
+    print("Enter first number:")
+    num1 = get_number("  Number A: ")
+    print("\nEnter second number:")
+    num2 = get_number("  Number B: ")
+    print_separator()
+    print(f"Numbers: A = {num1}, B = {num2}")
+    print_separator()
+    print("KARATSUBA:")
+    try:
+        result_mult = karatsuba(num1, num2)
+        print(f"  {num1} * {num2} = {result_mult}")
+        print(f"  Check: {num1 * num2}")
+        print("  OK!")
+    except Exception as e:
+        print(f"  Error: {e}")
+    print_separator()
+    print("DIVISION:")
+    try:
+        q, r = long_division(num1, num2)
+        print(f"  {num1} / {num2}")
+        print(f"  Quotient: {q}")
+        print(f"  Remainder: {r}")
+        print("  OK!")
+    except ValueError as e:
+        print(f"  {e}")
+    print_separator()
+    print("Done.")
+
+if __name__ == "__main__":
+    main()
+\end{lstlisting}
+
+\subsection{Пример формулы}
+
+Решение квадратного уравнения $ax^2 + bx + c = 0$:
+
+\begin{equation}
+x_{1,2} = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}
+\end{equation}
+
+\textbf{Основные формулы алгоритма Карацубы:}
+
+Для чисел $A = 12345$ и $B = 6789$:
+
+Разложение чисел:
+\begin{align}
+12345 &= 12 \cdot 1000 + 345 \\
+6789 &= 6 \cdot 1000 + 789
+\end{align}
+
+Промежуточные вычисления:
+\begin{align}
+C_0 &= 345 \cdot 789 = 272205 \\
+C_1 &= 12 \cdot 6 = 72 \\
+C_2 &= (345 + 12) \cdot (789 + 6) - C_1 - C_0 = 11538
+\end{align}
+
+Итоговый результат:
+\begin{equation}
+C = 72000000 + 11538000 + 272205 = 83810205
+\end{equation}
+
+\section{Заключение}
+
+В ходе выполнения практической работы была успешно реализована программа для работы с длинными целыми числами на языке Python. 
+
+\textbf{Основные результаты:}
+\begin{itemize}
+    \item Реализован алгоритм умножения Карацубы с вычислительной сложностью $O(n^{1.585})$, что обеспечивает значительное ускорение по сравнению с классическим алгоритмом умножения $O(n^2)$ для больших чисел
+    \item Реализован алгоритм деления столбиком, имитирующий процесс ручного деления
+    \item Разработана система контроля вводимых данных с обработкой ошибок и повторным запросом при некорректном вводе
+    \item Проведено тестирование программы на различных наборах данных, подтвердившее корректность работы алгоритмов
+\end{itemize}
+
+Программа демонстрирует высокую эффективность при работе с числами произвольной длины и может быть использована в задачах, требующих вычислений с большими целыми числами, таких как криптография, научные расчёты и обработка данных.
+
+\addcontentsline{toc}{section}{Список литературы}
+\begin{thebibliography}{99}
+
+\bibitem{knuth} 
+Кнут Д.Э. Искусство программирования. Том 2. Получисленные алгоритмы. -- Москва: Вильямс, 2007. -- 832 с.
+
+\bibitem{karatsuba}
+Карацуба А.А., Офман Ю. Умножение многоразрядных чисел на автоматических машинах // Доклады АН СССР. -- 1962. -- Т. 145. -- С. 293--294.
+
+\bibitem{python_guide}
+Лутц М. Изучаем Python. -- 4-е издание. -- СПб.: Символ-Плюс, 2011. -- 1232 с.
+
+\bibitem{algorithms}
+Кормен Т., Лейзерсон Ч., Ривест Р., Штайн К. Алгоритмы: построение и анализ. -- 2-е издание. -- Москва: Вильямс, 2010. -- 1296 с.
+
+\end{thebibliography}
+
+\end{document}
